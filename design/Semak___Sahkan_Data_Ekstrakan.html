@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ms"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Semak &amp; Sahkan Data Ekstrakan - TV Sponsorship &amp; Commitment Tracker</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#b4c5ff",
+            "surface-container-highest": "#d3e4fe",
+            "outline": "#757682",
+            "primary-fixed-dim": "#b6c4ff",
+            "inverse-surface": "#213145",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#341100",
+            "surface-bright": "#f8f9ff",
+            "surface-tint": "#4059aa",
+            "surface-dim": "#cbdbf5",
+            "surface-container": "#e5eeff",
+            "on-secondary-container": "#fefcff",
+            "on-primary-fixed-variant": "#264191",
+            "on-surface-variant": "#444651",
+            "outline-variant": "#c5c5d3",
+            "on-primary-container": "#90a8ff",
+            "surface": "#f8f9ff",
+            "primary": "#00236f",
+            "background": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "primary-fixed": "#dce1ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "on-tertiary-fixed-variant": "#773205",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#b6c4ff",
+            "tertiary-container": "#6e2c00",
+            "primary-container": "#1e3a8a",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#ffb691",
+            "on-tertiary-container": "#f39461",
+            "secondary-container": "#316bf3",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#00164e",
+            "on-primary": "#ffffff",
+            "on-surface": "#0b1c30",
+            "tertiary-fixed": "#ffdbcb",
+            "secondary": "#0051d5",
+            "surface-container-low": "#eff4ff",
+            "secondary-fixed": "#dbe1ff",
+            "surface-variant": "#d3e4fe",
+            "tertiary": "#4b1c00",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed": "#00174b",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-sm": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased h-screen flex overflow-hidden">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between h-full w-64 p-4 shrink-0">
+<div class="flex flex-col gap-6">
+<!-- Brand Logo & Title -->
+<div class="flex items-center gap-3 px-2 pt-1">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-xl">tv</span>
+</div>
+<span class="text-title-lg font-title-lg text-primary dark:text-inverse-primary leading-tight">TV Sponsorship &amp; Commitment Tracker</span>
+</div>
+<!-- Program Aktif Dropdown -->
+<div class="relative">
+<label class="block text-label-sm font-label-sm text-on-surface-variant mb-1.5 px-1">Program Aktif</label>
+<button class="w-full flex items-center justify-between gap-2 bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2.5 text-left hover:bg-surface-container transition-colors" id="programDropdownBtn" type="button">
+<div class="min-w-0">
+<p class="text-title-sm font-title-sm text-primary truncate">Buletin Utama (TV3)</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant truncate">Program Aktif: Buletin Utama (TV3)</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-lg shrink-0">expand_more</span>
+</button>
+<div class="hidden absolute left-0 right-0 mt-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg shadow-lg z-30 py-1" id="programDropdownMenu">
+<button class="w-full text-left px-3 py-2 text-body-md font-body-md text-primary bg-surface-container-low font-semibold" type="button">Buletin Utama (TV3)</button>
+<button class="w-full text-left px-3 py-2 text-body-md font-body-md text-on-surface hover:bg-surface-container-low" type="button">Malaysia Hari Ini - MHI (TV3)</button>
+<button class="w-full text-left px-3 py-2 text-body-md font-body-md text-on-surface hover:bg-surface-container-low" type="button">Majalah 3 (TV3)</button>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Navigasi Utama" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-primary dark:hover:text-inverse-primary transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span>Dashboard Utama</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg bg-surface-container-low text-primary dark:text-inverse-primary font-bold hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">description</span>
+<span>Senarai Memo</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-primary dark:hover:text-inverse-primary transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">live_tv</span>
+<span>Log Siaran</span>
+</a>
+</nav>
+</div>
+<!-- Custodian Profile -->
+<div class="pt-4 border-t border-outline-variant flex items-center gap-3 px-2">
+<img alt="Custodian user profile avatar" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0" data-alt="A professional corporate headshot of a Malaysian broadcast operations custodian in smart formal attire, soft neutral studio lighting, clean light-mode corporate aesthetic with subtle navy and white tones, sharp focus, calm and trustworthy expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADMo0vqSsA7EzVY09SLHoDpOpOK7mNhqDNcj2SXRbUQ2SVM0GiR0piO7jE3llYNje-jzYafVx-EP9uhTKvaQ0TZ0FjvIEoiKIWnKFEdar87QZqnw_oEJLkEHrZM-6wskfINpTRjeR8fg8OKLx0CqeBbO7f9TObhPmbAeCcmLowh2yM5H-WBKt5ROvpWhSI-qnvnwn6TVqffoMik2hvDiBtPBLdGQaBO4FUrIrzaFw"/>
+<div class="min-w-0 flex-1">
+<p class="text-title-sm font-title-sm text-on-surface truncate">Aina Sofia</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant truncate">Custodian • TV3</p>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" title="Tetapan Profil" type="button">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+<!-- Top Header Bar (TopNavBar) -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center h-16 px-6 w-full shrink-0">
+<div class="flex items-center gap-3">
+<a class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#" title="Kembali ke Senarai Memo">
+<span class="material-symbols-outlined text-xl">arrow_back</span>
+</a>
+<div>
+<h1 class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface">Semak &amp; Sahkan Data Ekstrakan</h1>
+</div>
+<span class="ml-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          Menunggu Pengesahan
+        </span>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-secondary transition-colors" type="button">
+<span>+ Upload Memo</span>
+</button>
+</div>
+</header>
+<!-- Split-Screen Content Area -->
+<main class="flex-1 flex overflow-hidden">
+<!-- Left Pane (40% width): Document Preview Card -->
+<section class="w-2/5 h-full border-r border-outline-variant bg-surface-container-low/50 flex flex-col overflow-hidden">
+<!-- PDF Preview Toolbar -->
+<div class="px-5 py-3 bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-error text-xl shrink-0">picture_as_pdf</span>
+<span class="text-title-sm font-title-sm text-on-surface truncate">SM_TNG_Digital_2026.pdf</span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="px-2 py-0.5 rounded bg-surface-container text-label-sm font-label-sm text-on-surface-variant">Halaman 4 &amp; 6</span>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" title="Zum Keluar" type="button">
+<span class="material-symbols-outlined text-lg">zoom_out</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" title="Zum Masuk" type="button">
+<span class="material-symbols-outlined text-lg">zoom_in</span>
+</button>
+</div>
+</div>
+<!-- Scrollable PDF Pages -->
+<div class="flex-1 overflow-y-auto p-5 space-y-5">
+<!-- Page 4: TV Benefit Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-outline-variant">
+<span class="text-label-sm font-label-sm text-on-surface-variant">SPONSORSHIP MEMO • PAGE 4 OF 7</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-label-sm font-label-sm">Diekstrak: TV Benefit</span>
+</div>
+<h3 class="text-title-md font-title-md text-on-surface mb-3">4.0 TV Benefit &amp; Airtime Entitlement</h3>
+<div class="rounded-lg border-2 border-secondary bg-surface-container-low/60 p-3">
+<div class="flex items-center gap-1.5 mb-2 text-secondary">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<span class="text-label-sm font-label-sm">Jadual TV Benefit Dikesan</span>
+</div>
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+<th class="py-1.5 pr-2">Programme</th>
+<th class="py-1.5 px-2">Deliverable</th>
+<th class="py-1.5 pl-2 text-right">Investment</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm text-on-surface divide-y divide-outline-variant/60">
+<tr class="bg-tertiary-fixed/40">
+<td class="py-2 pr-2 font-semibold">Buletin Utama (TV3)</td>
+<td class="py-2 px-2">1 min Branded Capsule (01/06/2026 - 30/06/2026)</td>
+<td class="py-2 pl-2 text-right tabular-nums font-semibold">RM 35,000.00</td>
+</tr>
+<tr class="bg-tertiary-fixed/40">
+<td class="py-2 pr-2 font-semibold">Malaysia Hari Ini - MHI (TV3)</td>
+<td class="py-2 px-2">Live Interview Segment 3 mins (01/06/2026 - 30/06/2026)</td>
+<td class="py-2 pl-2 text-right tabular-nums font-semibold">RM 20,000.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Page 6: Production Memo -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-outline-variant">
+<span class="text-label-sm font-label-sm text-on-surface-variant">PRODUCTION MEMO • PAGE 6 OF 7</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm">Diekstrak: Kos Produksi</span>
+</div>
+<h3 class="text-title-md font-title-md text-on-surface mb-3">6.0 Production Memo</h3>
+<div class="rounded-lg border-2 border-secondary bg-surface-container-low/60 p-3 space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Property:</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm font-bold">Property: TV</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Production Type:</span>
+<span class="font-semibold text-on-surface">Talent Fees</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Period:</span>
+<span class="text-on-surface">01/06/2026 - 30/06/2026</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-1 border-t border-outline-variant/60">
+<span class="text-on-surface-variant">Actual Cost:</span>
+<span class="font-bold text-on-surface tabular-nums">RM 5,000.00</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Pane (60% width): Structured Editable Verification Form -->
+<section class="w-3/5 h-full flex flex-col overflow-hidden bg-surface">
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- Card A: Maklumat Am Memo -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm flex items-center justify-center">A</span>
+<h2 class="text-title-lg font-title-lg text-on-surface">Maklumat Am Memo</h2>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">4 medan diekstrak</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="kodMemo">Kod Memo</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="kodMemo" type="text" value="OMNIA/TNC0003/2026/05/05/14049"/>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="klien">Klien</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="klien" type="text" value="TNG Digital Sdn Bhd"/>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="salesPerson">Sales Person</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="salesPerson" type="text" value="NAUFAL ILHAM BIN MOHD FAHMMI"/>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="tempohKempen">Tempoh Kempen</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="tempohKempen" type="text" value="07 May 2026 – 31 Jul 2026"/>
+</div>
+</div>
+</div>
+<!-- Card B: Senarai Program TV yang Ditaja - TV Benefit -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm flex items-center justify-center">B</span>
+<h2 class="text-title-lg font-title-lg text-on-surface">Senarai Program TV yang Ditaja - TV Benefit</h2>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-lg font-label-lg text-primary hover:bg-surface-container-low transition-colors" id="addProgramBtn" type="button">
+<span>+ Tambah Program</span>
+</button>
+</div>
+<div class="border border-outline-variant rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-outline-variant">
+<tr>
+<th class="py-2.5 px-4 text-label-md font-label-md text-on-surface-variant">Program TV</th>
+<th class="py-2.5 px-4 text-label-md font-label-md text-on-surface-variant">Komitmen</th>
+<th class="py-2.5 px-4 text-label-md font-label-md text-on-surface-variant text-right">Media Value</th>
+<th class="py-2.5 px-4 text-label-md font-label-md text-on-surface-variant text-right">TV Investment</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md text-on-surface">
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-primary">Buletin Utama (TV3)</td>
+<td class="py-3.5 px-4 text-on-surface-variant">1 min Branded Capsule (01/06/2026 - 30/06/2026)</td>
+<td class="py-3.5 px-4 text-right tabular-nums">RM 72,000.00</td>
+<td class="py-3.5 px-4 text-right tabular-nums font-semibold">RM 35,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-primary">Malaysia Hari Ini - MHI (TV3)</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Live Interview Segment 3 mins (01/06/2026 - 30/06/2026)</td>
+<td class="py-3.5 px-4 text-right tabular-nums">RM 40,000.00</td>
+<td class="py-3.5 px-4 text-right tabular-nums font-semibold">RM 20,000.00</td>
+</tr>
+</tbody>
+<tfoot class="bg-surface-container-low border-t border-outline-variant">
+<tr>
+<td class="py-3 px-4 text-right text-title-sm font-title-sm text-on-surface" colspan="3">Subtotal TV Airtime Investment:</td>
+<td class="py-3 px-4 text-right text-title-md font-title-md text-primary tabular-nums">RM 55,000.00</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</div>
+<!-- Card C: Kos Produksi TV - Property: TV Sahaja -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm flex items-center justify-center">C</span>
+<h2 class="text-title-lg font-title-lg text-on-surface">Kos Produksi TV - Property: TV Sahaja</h2>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm">Property: TV</span>
+</div>
+<div class="grid grid-cols-3 gap-4">
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="jenisProduksi">Jenis Produksi</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="jenisProduksi" type="text" value="Talent Fees"/>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="tempohProduksi">Tempoh</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="tempohProduksi" type="text" value="01/06/2026 - 30/06/2026"/>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface-variant mb-1.5" for="actualCost">Actual Cost</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md text-on-surface text-right tabular-nums font-semibold focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed" id="actualCost" type="text" value="RM 5,000.00"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Footer Bar -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant px-6 py-4 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<span class="text-body-md font-body-md text-on-surface-variant">Jumlah Pelaburan TV Keseluruhan:</span>
+<span class="text-title-lg font-title-lg text-primary tabular-nums">RM 60,000.00</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">(2 Program + Produksi TV)</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-lg font-label-lg text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+              Batal
+            </button>
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-secondary transition-colors" id="saveRecordBtn" type="button">
+              Sahkan &amp; Simpan Rekod
+            </button>
+</div>
+</footer>
+</section>
+</main>
+</div>
+<!-- Subtle Interactive Toast -->
+<div class="hidden fixed bottom-20 right-6 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-lg shadow-lg flex items-center gap-2.5 z-50" id="toastNotification">
+<span class="material-symbols-outlined text-primary-fixed-dim text-xl">check_circle</span>
+<span class="text-body-md font-body-md" id="toastMessage">Rekod berjaya disahkan dan disimpan.</span>
+</div>
+<script>
+    const dropdownBtn = document.getElementById('programDropdownBtn');
+    const dropdownMenu = document.getElementById('programDropdownMenu');
+    const saveRecordBtn = document.getElementById('saveRecordBtn');
+    const toastNotification = document.getElementById('toastNotification');
+
+    dropdownBtn.addEventListener('click', () => {
+      dropdownMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+        dropdownMenu.classList.add('hidden');
+      }
+    });
+
+    saveRecordBtn.addEventListener('click', () => {
+      toastNotification.classList.remove('hidden');
+      setTimeout(() => {
+        toastNotification.classList.add('hidden');
+      }, 3000);
+    });
+  </script>
+</body></html>
