@@ -1,8 +1,4 @@
 import { useRef, useState } from "react";
-import {
-  SAMPLE_ATTACHED_DRAFT,
-  SAMPLE_MEMO_DOCUMENT_TEXT,
-} from "../data/seedMemos";
 import type { ExtractedMemoDraft } from "../types/memo";
 
 interface UploadMemoViewProps {
@@ -25,7 +21,7 @@ function readFileAsBase64(file: File): Promise<string> {
       const base64 = result.split(",")[1] ?? "";
       resolve(base64);
     };
-    reader.onerror = () => reject(new Error("Gagal membaca fail PDF."));
+    reader.onerror = () => reject(new Error("Failed to read PDF file."));
     reader.readAsDataURL(file);
   });
 }
@@ -34,9 +30,7 @@ export function UploadMemoView({
   onCancel,
   onExtracted,
 }: UploadMemoViewProps) {
-  const [attachedMode, setAttachedMode] = useState<"sample" | "file" | "empty">(
-    "sample"
-  );
+  const [attachedMode, setAttachedMode] = useState<"file" | "empty">("empty");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -50,11 +44,11 @@ export function UploadMemoView({
       file.type !== "application/pdf" &&
       !file.name.toLowerCase().endsWith(".pdf")
     ) {
-      setErrorMessage("Format tidak disokong. Sila muat naik fail PDF sahaja.");
+      setErrorMessage("Unsupported format. Please upload PDF files only.");
       return;
     }
     if (file.size > 25 * 1024 * 1024) {
-      setErrorMessage("Saiz fail melebihi had maksimum 25 MB.");
+      setErrorMessage("File size exceeds the 25 MB maximum limit.");
       return;
     }
     setSelectedFile(file);
@@ -71,8 +65,8 @@ export function UploadMemoView({
   };
 
   const handleProcessAndExtract = async () => {
-    if (attachedMode === "empty") {
-      setErrorMessage("Sila muat naik fail PDF memo terlebih dahulu.");
+    if (attachedMode !== "file" || !selectedFile) {
+      setErrorMessage("Please upload a memo PDF file first.");
       return;
     }
 
@@ -80,29 +74,17 @@ export function UploadMemoView({
     setIsProcessing(true);
 
     try {
-      let payload: Record<string, unknown>;
-      let pdfBlobUrl: string | undefined;
-      let filename = SAMPLE_ATTACHED_DRAFT.filename;
-      let fileSizeLabel = SAMPLE_ATTACHED_DRAFT.fileSizeLabel;
-
-      if (attachedMode === "file" && selectedFile) {
-        const base64Data = await readFileAsBase64(selectedFile);
-        pdfBlobUrl = URL.createObjectURL(selectedFile);
-        filename = selectedFile.name;
-        fileSizeLabel = formatFileSize(selectedFile.size);
-        payload = {
-          filename,
-          mimeType: "application/pdf",
-          base64Data,
-        };
-      } else {
-        filename = "SM_TNG_Digital_2026.pdf";
-        payload = {
-          filename,
-          mimeType: "text/plain",
-          sampleMemoText: SAMPLE_MEMO_DOCUMENT_TEXT,
-        };
-      }
+      const [base64Data, pdfArrayBuffer] = await Promise.all([
+        readFileAsBase64(selectedFile),
+        selectedFile.arrayBuffer(),
+      ]);
+      const filename = selectedFile.name;
+      const fileSizeLabel = formatFileSize(selectedFile.size);
+      const payload = {
+        filename,
+        mimeType: "application/pdf",
+        base64Data,
+      };
 
       const response = await fetch("/api/extract-memo", {
         method: "POST",
@@ -114,11 +96,36 @@ export function UploadMemoView({
       if (!response.ok) {
         throw new Error(
           data?.error ||
-            "Pengekstrakan gagal. Sila pastikan dokumen PDF jelas dan cuba semula."
+            "Extraction failed. Please ensure the PDF document is clear and try again."
         );
       }
 
       const ext = data.extracted;
+      const nowTs = Date.now();
+      const parsedBenefits = (ext.tvBenefits || []).map(
+        (
+          item: {
+            programme: string;
+            deliverable: string;
+            period: string;
+            mediaValue: number;
+            tvInvestment: number;
+            unitTotal?: number;
+            unitLabel?: string;
+          },
+          idx: number
+        ) => ({
+          id: `ext-tv-${nowTs}-${idx}`,
+          programme: item.programme || "Buletin Utama (TV3)",
+          deliverable: item.deliverable || "",
+          period: item.period || ext.tempohKempen || "",
+          mediaValue: Number(item.mediaValue) || 0,
+          tvInvestment: Number(item.tvInvestment) || 0,
+          unitTotal: Math.max(1, Number(item.unitTotal) || 1),
+          unitLabel: item.unitLabel || "Slots Aired",
+        })
+      );
+
       const draft: ExtractedMemoDraft = {
         kodMemo: ext.kodMemo || "",
         klien: ext.klien || "",
@@ -127,32 +134,26 @@ export function UploadMemoView({
         filename,
         fileSizeLabel,
         totalPages: ext.totalPages || 7,
-        tvBenefitPageLabel: ext.tvBenefitPageLabel || "Halaman 4",
-        productionPageLabel: ext.productionPageLabel || "Halaman 6",
-        pdfBlobUrl,
-        tvBenefits: (ext.tvBenefits || []).map(
-          (
-            item: {
-              programme: string;
-              deliverable: string;
-              period: string;
-              mediaValue: number;
-              tvInvestment: number;
-              unitTotal?: number;
-              unitLabel?: string;
-            },
-            idx: number
-          ) => ({
-            id: `ext-tv-${Date.now()}-${idx}`,
-            programme: item.programme || "Buletin Utama (TV3)",
-            deliverable: item.deliverable || "",
-            period: item.period || ext.tempohKempen || "",
-            mediaValue: Number(item.mediaValue) || 0,
-            tvInvestment: Number(item.tvInvestment) || 0,
-            unitTotal: Math.max(1, Number(item.unitTotal) || 1),
-            unitLabel: item.unitLabel || "Slot Disiarkan",
-          })
-        ),
+        tvBenefitPageLabel: ext.tvBenefitPageLabel || "Page 4",
+        productionPageLabel: ext.productionPageLabel || "Page 6",
+        pdfArrayBuffer,
+        extractedText:
+          typeof ext.extractedText === "string" ? ext.extractedText : undefined,
+        tvBenefits:
+          parsedBenefits.length > 0
+            ? parsedBenefits
+            : [
+                {
+                  id: `ext-tv-${nowTs}-0`,
+                  programme: "Buletin Utama (TV3)",
+                  deliverable: "",
+                  period: ext.tempohKempen || "",
+                  mediaValue: 0,
+                  tvInvestment: 0,
+                  unitTotal: 1,
+                  unitLabel: "Slots Aired",
+                },
+              ],
         productionItems: (ext.productionItems || []).map(
           (
             item: {
@@ -163,9 +164,9 @@ export function UploadMemoView({
             },
             idx: number
           ) => ({
-            id: `ext-prod-${Date.now()}-${idx}`,
+            id: `ext-prod-${nowTs}-${idx}`,
             property: item.property || "Property: TV",
-            productionType: item.productionType || "Produksi TV",
+            productionType: item.productionType || "TV Production",
             period: item.period || ext.tempohKempen || "",
             actualCost: Number(item.actualCost) || 0,
           })
@@ -177,11 +178,53 @@ export function UploadMemoView({
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : "Berlaku ralat semasa mengekstrak data TV."
+          : "An error occurred while extracting TV data."
       );
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleManualEntry = async () => {
+    const nowTs = Date.now();
+    const pdfArrayBuffer =
+      attachedMode === "file" && selectedFile
+        ? await selectedFile.arrayBuffer()
+        : undefined;
+    const filename =
+      attachedMode === "file" && selectedFile
+        ? selectedFile.name
+        : "Manual_Sponsorship_Memo.pdf";
+    const fileSizeLabel =
+      attachedMode === "file" && selectedFile
+        ? formatFileSize(selectedFile.size)
+        : "Manual Entry";
+
+    onExtracted({
+      kodMemo: "",
+      klien: "",
+      salesPerson: "",
+      tempohKempen: "",
+      filename,
+      fileSizeLabel,
+      totalPages: 1,
+      tvBenefitPageLabel: "Page 1",
+      productionPageLabel: "Page 1",
+      pdfArrayBuffer,
+      tvBenefits: [
+        {
+          id: `manual-tv-${nowTs}-0`,
+          programme: "Buletin Utama (TV3)",
+          deliverable: "",
+          period: "",
+          mediaValue: 0,
+          tvInvestment: 0,
+          unitTotal: 1,
+          unitLabel: "Slots Aired",
+        },
+      ],
+      productionItems: [],
+    });
   };
 
   return (
@@ -191,11 +234,11 @@ export function UploadMemoView({
           {/* Card Header */}
           <div className="flex flex-col gap-1">
             <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-on-surface">
-              Muat Naik Dokumen Memo (PDF)
+              Upload Memo Document (PDF)
             </h2>
             <p className="text-[14px] text-on-surface-variant">
-              Muat naik fail Sponsorship Memo rasmi untuk mengekstrak senarai
-              komitmen siaran TV secara automatik.
+              Upload an official Sponsorship Memo PDF to automatically extract
+              the list of TV broadcast commitments.
             </p>
           </div>
 
@@ -208,7 +251,7 @@ export function UploadMemoView({
           />
 
           {/* Attached State */}
-          {attachedMode !== "empty" ? (
+          {attachedMode === "file" && selectedFile ? (
             <div className="border-2 border-dashed border-secondary/40 bg-surface-container-low/50 rounded-lg p-6 transition-colors">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-4">
@@ -220,21 +263,17 @@ export function UploadMemoView({
                   <div className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[14px] font-semibold text-on-surface">
-                        {attachedMode === "file" && selectedFile
-                          ? selectedFile.name
-                          : `${SAMPLE_ATTACHED_DRAFT.filename} (${SAMPLE_ATTACHED_DRAFT.totalPages} muka surat)`}
+                        {selectedFile.name}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">
                         <span className="material-symbols-outlined text-[13px]">
                           check_circle
                         </span>
-                        Sedia
+                        Ready
                       </span>
                     </div>
                     <span className="text-[12px] text-on-surface-variant">
-                      {attachedMode === "file" && selectedFile
-                        ? `${formatFileSize(selectedFile.size)} • Fail PDF dipilih`
-                        : `${SAMPLE_ATTACHED_DRAFT.fileSizeLabel} • Contoh Memo Sedia Ada`}
+                      {formatFileSize(selectedFile.size)} • PDF file selected
                     </span>
                   </div>
                 </div>
@@ -248,12 +287,12 @@ export function UploadMemoView({
                     <span className="material-symbols-outlined text-[16px]">
                       refresh
                     </span>
-                    <span>Ganti Fail</span>
+                    <span>Replace File</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleRemoveFile}
-                    title="Buang fail"
+                    title="Remove file"
                     className="inline-flex items-center justify-center p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors"
                   >
                     <span className="material-symbols-outlined text-[18px]">
@@ -291,11 +330,10 @@ export function UploadMemoView({
                 </div>
                 <div className="flex flex-col gap-1">
                   <p className="text-[14px] font-semibold text-on-surface">
-                    Seret &amp; lepas fail PDF di sini, atau klik untuk pilih
-                    fail
+                    Drag &amp; drop a PDF file here, or click to browse
                   </p>
                   <p className="text-[12px] text-on-surface-variant">
-                    Format disokong: PDF sahaja (Maksimum 25 MB)
+                    Supported format: PDF only (Maximum 25 MB)
                   </p>
                 </div>
                 <div
@@ -307,17 +345,7 @@ export function UploadMemoView({
                     onClick={() => fileInputRef.current?.click()}
                     className="px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-[13px] font-medium transition-colors"
                   >
-                    Pilih Fail PDF
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setErrorMessage(null);
-                      setAttachedMode("sample");
-                    }}
-                    className="px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-primary hover:bg-surface-container text-[13px] font-medium transition-colors"
-                  >
-                    Guna Contoh Memo PDF
+                    Select PDF File
                   </button>
                 </div>
               </div>
@@ -331,7 +359,7 @@ export function UploadMemoView({
                 error
               </span>
               <div className="flex-1 text-[13px] text-on-error-container">
-                <p className="font-semibold">Ralat Pengekstrakan</p>
+                <p className="font-semibold">Extraction Error</p>
                 <p className="mt-0.5">{errorMessage}</p>
               </div>
             </div>
@@ -343,40 +371,52 @@ export function UploadMemoView({
               info
             </span>
             <p className="text-[14px] text-on-surface leading-[20px]">
-              Sistem akan mengekstrak semua senarai program di bahagian TV
-              Benefit berserta nilai investment masing-masing, serta Production
-              Item bertanda &apos;Property: TV&apos; sahaja. Bahagian Digital,
-              Print &amp; OOH akan diabaikan.
+              The system parses selectable PDF text locally (no API key
+              required) to extract all programs in the TV Benefit section and
+              Production Items marked &apos;Property: TV&apos;, ignoring Digital,
+              Print &amp; OOH sections. For scanned image PDFs, you can review
+              and enter details manually side-by-side.
             </p>
           </div>
 
-          {/* Bottom Right Action Area */}
-          <div className="pt-4 border-t border-outline-variant flex items-center justify-end gap-3">
+          {/* Bottom Action Area */}
+          <div className="pt-4 border-t border-outline-variant flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={onCancel}
+              onClick={handleManualEntry}
               disabled={isProcessing}
-              className="px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-[13px] font-medium transition-all duration-150 active:scale-[0.98] disabled:opacity-50"
+              className="px-4 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant text-primary hover:bg-surface-container text-[13px] font-medium transition-colors disabled:opacity-50"
             >
-              Batal
+              Enter Memo Manually
             </button>
-            <button
-              type="button"
-              onClick={handleProcessAndExtract}
-              disabled={isProcessing || attachedMode === "empty"}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container hover:bg-secondary text-on-primary text-[13px] font-medium transition-all duration-150 active:scale-[0.98] disabled:opacity-50"
-            >
-              <span>
-                {isProcessing
-                  ? "Sedang Memproses & Mengekstrak..."
-                  : "Proses & Ekstrak Data TV"}
-              </span>
-              {!isProcessing && (
-                <span className="material-symbols-outlined text-[18px]">
-                  arrow_forward
+
+            <div className="flex items-center gap-3 ml-auto">
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={isProcessing}
+                className="px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-[13px] font-medium transition-all duration-150 active:scale-[0.98] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleProcessAndExtract}
+                disabled={isProcessing || attachedMode === "empty"}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container hover:bg-secondary text-on-primary text-[13px] font-medium transition-all duration-150 active:scale-[0.98] disabled:opacity-50"
+              >
+                <span>
+                  {isProcessing
+                    ? "Processing & Extracting..."
+                    : "Process & Extract TV Data"}
                 </span>
-              )}
-            </button>
+                {!isProcessing && (
+                  <span className="material-symbols-outlined text-[18px]">
+                    arrow_forward
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </section>
       </div>

@@ -5,11 +5,21 @@ import {
   formatRM,
   PROGRAM_OPTIONS,
 } from "../utils/formatters";
+import { PdfCanvasViewer } from "./PdfCanvasViewer";
+
+export interface MemoSourceArchivePayload {
+  pdfArrayBuffer?: ArrayBuffer;
+  extractedText?: string;
+  totalPages: number;
+}
 
 interface VerifyExtractionViewProps {
   draft: ExtractedMemoDraft;
   onCancel: () => void;
-  onConfirmSave: (memo: SponsorshipMemo) => void;
+  onConfirmSave: (
+    memo: SponsorshipMemo,
+    sourceArchive?: MemoSourceArchivePayload
+  ) => void;
 }
 
 export function VerifyExtractionView({
@@ -38,13 +48,14 @@ export function VerifyExtractionView({
   );
 
   const [zoom, setZoom] = useState(1);
-  const [previewMode, setPreviewMode] = useState<"highlights" | "pdf">(
-    "highlights"
+  const [previewMode, setPreviewMode] = useState<"highlights" | "pdf" | "text">(
+    () => (draft.pdfArrayBuffer ? "pdf" : "highlights")
   );
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const subtotalAirtime = useMemo(
-    () => tvBenefits.reduce((sum, item) => sum + (Number(item.tvInvestment) || 0), 0),
+    () =>
+      tvBenefits.reduce((sum, item) => sum + (Number(item.tvInvestment) || 0), 0),
     [tvBenefits]
   );
 
@@ -70,7 +81,7 @@ export function VerifyExtractionView({
         mediaValue: 0,
         tvInvestment: 0,
         unitTotal: 1,
-        unitLabel: "Slot Disiarkan",
+        unitLabel: "Slots Aired",
       },
     ]);
   };
@@ -104,13 +115,30 @@ export function VerifyExtractionView({
     );
   };
 
+  const handleAddProduction = () => {
+    setProductionItems((prev) => [
+      ...prev,
+      {
+        id: `prod-${Date.now()}-${prev.length}`,
+        property: "Property: TV",
+        productionType: "",
+        period: tempohKempen || "",
+        actualCost: 0,
+      },
+    ]);
+  };
+
+  const handleRemoveProduction = (id: string) => {
+    setProductionItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
   const handleSave = () => {
     if (!kodMemo.trim() || !klien.trim()) {
-      setValidationError("Sila lengkapkan Kod Memo dan nama Klien.");
+      setValidationError("Please complete the Memo Code and Client name.");
       return;
     }
     if (tvBenefits.length === 0) {
-      setValidationError("Sekurang-kurangnya satu Program TV diperlukan.");
+      setValidationError("At least one TV Program is required.");
       return;
     }
 
@@ -121,51 +149,56 @@ export function VerifyExtractionView({
       (p) => p.productionType.trim().length > 0 || Number(p.actualCost) > 0
     );
 
+    const saveTs = Date.now();
     const newMemo: SponsorshipMemo = {
-      id: `memo-${Date.now()}`,
+      id: `memo-${saveTs}`,
       kodMemo: kodMemo.trim(),
       klien: klien.trim(),
-      salesPerson: salesPerson.trim() || "Pegawai Jualan TV3",
+      salesPerson: salesPerson.trim() || "TV3 Sales Executive",
       tempohKempen: tempohKempen.trim(),
       displayTempohSiaran:
-        tvBenefits[0]?.period || tempohKempen.trim() || "Jadual Disahkan",
+        tvBenefits[0]?.period || tempohKempen.trim() || "Confirmed Schedule",
       filename: draft.filename,
       createdAt: new Date().toISOString(),
       tvBenefits: tvBenefits.map((b, idx) => ({
-        id: `${b.id}-${idx}`,
+        id: `tv-${saveTs}-${idx}`,
         programme: b.programme.trim() || "Buletin Utama (TV3)",
-        deliverable: b.deliverable.trim() || "Komitmen Siaran TV",
+        deliverable: b.deliverable.trim() || "TV Broadcast Commitment",
         period: b.period.trim() || tempohKempen.trim(),
         mediaValue: Number(b.mediaValue) || 0,
         tvInvestment: Number(b.tvInvestment) || 0,
-        status: "Belum Siar",
+        status: "Not Aired",
         actualAirDate: "-",
         unitsCompleted: 0,
         unitsTotal: Math.max(1, Number(b.unitTotal) || 1),
-        unitLabel: b.unitLabel || "Slot Disiarkan",
-        notes: "Disahkan daripada Sponsorship Memo; menunggu penjadualan siaran.",
+        unitLabel: b.unitLabel || "Slots Aired",
+        notes: "Verified from Sponsorship Memo; awaiting broadcast scheduling.",
       })),
       productionItems: validProduction.map((p, idx) => ({
-        id: `${p.id}-${idx}`,
+        id: `prod-${saveTs}-${idx}`,
         property: p.property || "Property: TV",
-        productionType: p.productionType.trim() || "Produksi TV",
+        productionType: p.productionType.trim() || "TV Production",
         period: p.period.trim() || tempohKempen.trim(),
         actualCost: Number(p.actualCost) || 0,
-        status: "Belum Siar",
+        status: "Not Aired",
         completedDate: "-",
-        notes: "Item produksi TV disahkan daripada Production Memo.",
+        notes: "TV production item verified from Production Memo.",
       })),
       activityLogs: [
         {
-          id: `log-init-${Date.now()}`,
+          id: `log-init-${saveTs}`,
           subject: kodMemo.trim(),
-          message: `Memo disahkan dan didaftarkan (${tvBenefits.length} program TV, ${validProduction.length} item produksi TV).`,
+          message: `Memo confirmed and registered (${tvBenefits.length} TV programs, ${validProduction.length} TV production items).`,
           timestamp: nowTs,
         },
       ],
     };
 
-    onConfirmSave(newMemo);
+    onConfirmSave(newMemo, {
+      pdfArrayBuffer: draft.pdfArrayBuffer,
+      extractedText: draft.extractedText,
+      totalPages: Math.max(1, draft.totalPages || 1),
+    });
   };
 
   return (
@@ -184,7 +217,7 @@ export function VerifyExtractionView({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {draft.pdfBlobUrl && (
+            {(draft.pdfArrayBuffer || draft.extractedText) && (
               <div className="flex items-center bg-surface-container-low rounded-lg p-0.5 border border-outline-variant mr-1">
                 <button
                   type="button"
@@ -195,28 +228,45 @@ export function VerifyExtractionView({
                       : "text-on-surface-variant"
                   }`}
                 >
-                  Sorotan
+                  Highlights
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewMode("pdf")}
-                  className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
-                    previewMode === "pdf"
-                      ? "bg-surface-container-lowest text-primary shadow-xs"
-                      : "text-on-surface-variant"
-                  }`}
-                >
-                  PDF Asal
-                </button>
+                {draft.pdfArrayBuffer && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode("pdf")}
+                    className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
+                      previewMode === "pdf"
+                        ? "bg-surface-container-lowest text-primary shadow-xs"
+                        : "text-on-surface-variant"
+                    }`}
+                  >
+                    Original PDF
+                  </button>
+                )}
+                {draft.extractedText && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode("text")}
+                    className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
+                      previewMode === "text"
+                        ? "bg-surface-container-lowest text-primary shadow-xs"
+                        : "text-on-surface-variant"
+                    }`}
+                  >
+                    Text
+                  </button>
+                )}
               </div>
             )}
             <span className="px-2 py-0.5 rounded bg-surface-container text-[11px] font-semibold text-on-surface-variant whitespace-nowrap">
-              {draft.tvBenefitPageLabel} &amp; {draft.productionPageLabel}
+              {draft.fileSizeLabel === "Manual Entry"
+                ? "Manual Form"
+                : `${draft.tvBenefitPageLabel} & ${draft.productionPageLabel}`}
             </span>
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.1).toFixed(2)))}
-              title="Zum Keluar"
+              onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}
+              title="Zoom Out"
               className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">
@@ -225,8 +275,8 @@ export function VerifyExtractionView({
             </button>
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.min(1.2, +(z + 0.1).toFixed(2)))}
-              title="Zum Masuk"
+              onClick={() => setZoom((z) => Math.min(1.5, +(z + 0.1).toFixed(2)))}
+              title="Zoom In"
               className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">
@@ -237,13 +287,13 @@ export function VerifyExtractionView({
         </div>
 
         {/* Scrollable PDF Pages */}
-        {previewMode === "pdf" && draft.pdfBlobUrl ? (
-          <div className="flex-1 p-3 bg-surface-container-low">
-            <iframe
-              src={draft.pdfBlobUrl}
-              title={`Pratonton ${draft.filename}`}
-              className="w-full h-full min-h-[460px] rounded-lg border border-outline-variant bg-surface-container-lowest"
-            />
+        {previewMode === "pdf" && draft.pdfArrayBuffer ? (
+          <PdfCanvasViewer arrayBuffer={draft.pdfArrayBuffer} zoom={zoom} />
+        ) : previewMode === "text" && draft.extractedText ? (
+          <div className="flex-1 overflow-y-auto p-4 bg-surface-container-low/60">
+            <pre className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 text-[12px] leading-relaxed text-on-surface whitespace-pre-wrap font-mono">
+              {draft.extractedText}
+            </pre>
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
@@ -258,10 +308,14 @@ export function VerifyExtractionView({
               <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-sm">
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-outline-variant">
                   <span className="text-[11px] font-semibold tracking-[0.02em] text-on-surface-variant">
-                    SPONSORSHIP MEMO • PAGE 4 OF {draft.totalPages}
+                    {draft.fileSizeLabel === "Manual Entry"
+                      ? "MANUAL MEMO • LIVE PREVIEW"
+                      : `SPONSORSHIP MEMO • ${draft.tvBenefitPageLabel.toUpperCase()} OF ${draft.totalPages}`}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold">
-                    Diekstrak: TV Benefit
+                    {draft.fileSizeLabel === "Manual Entry"
+                      ? "TV Benefit"
+                      : "Extracted: TV Benefit"}
                   </span>
                 </div>
                 <h3 className="text-[14px] font-semibold text-on-surface mb-3">
@@ -273,7 +327,7 @@ export function VerifyExtractionView({
                       auto_awesome
                     </span>
                     <span className="text-[11px] font-semibold">
-                      Jadual TV Benefit Dikesan
+                      TV Benefit Table Detected
                     </span>
                   </div>
                   <table className="w-full text-left border-collapse">
@@ -305,10 +359,14 @@ export function VerifyExtractionView({
               <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-sm">
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-outline-variant">
                   <span className="text-[11px] font-semibold tracking-[0.02em] text-on-surface-variant">
-                    PRODUCTION MEMO • PAGE 6 OF {draft.totalPages}
+                    {draft.fileSizeLabel === "Manual Entry"
+                      ? "PRODUCTION MEMO • LIVE PREVIEW"
+                      : `PRODUCTION MEMO • ${draft.productionPageLabel.toUpperCase()} OF ${draft.totalPages}`}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-semibold">
-                    Diekstrak: Kos Produksi
+                    {draft.fileSizeLabel === "Manual Entry"
+                      ? "Production Cost"
+                      : "Extracted: Production Cost"}
                   </span>
                 </div>
                 <h3 className="text-[14px] font-semibold text-on-surface mb-3">
@@ -369,7 +427,7 @@ export function VerifyExtractionView({
             </div>
           )}
 
-          {/* Card A: Maklumat Am Memo */}
+          {/* Card A: General Memo Information */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
@@ -377,11 +435,11 @@ export function VerifyExtractionView({
                   A
                 </span>
                 <h2 className="text-[16px] font-semibold text-on-surface">
-                  Maklumat Am Memo
+                  General Memo Information
                 </h2>
               </div>
               <span className="text-[11px] font-semibold text-on-surface-variant">
-                4 medan diekstrak
+                4 fields extracted
               </span>
             </div>
 
@@ -391,13 +449,14 @@ export function VerifyExtractionView({
                   htmlFor="kodMemo"
                   className="block text-[12px] font-medium text-on-surface-variant mb-1.5"
                 >
-                  Kod Memo
+                  Memo Code
                 </label>
                 <input
                   id="kodMemo"
                   type="text"
                   value={kodMemo}
                   onChange={(e) => setKodMemo(e.target.value)}
+                  placeholder="e.g. OMNIA/TNC0003/2026/05/05/14049"
                   className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface font-mono focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
                 />
               </div>
@@ -407,13 +466,14 @@ export function VerifyExtractionView({
                   htmlFor="klien"
                   className="block text-[12px] font-medium text-on-surface-variant mb-1.5"
                 >
-                  Klien
+                  Client
                 </label>
                 <input
                   id="klien"
                   type="text"
                   value={klien}
                   onChange={(e) => setKlien(e.target.value)}
+                  placeholder="e.g. Client Sdn Bhd"
                   className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
                 />
               </div>
@@ -430,6 +490,7 @@ export function VerifyExtractionView({
                   type="text"
                   value={salesPerson}
                   onChange={(e) => setSalesPerson(e.target.value)}
+                  placeholder="Sales executive name"
                   className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
                 />
               </div>
@@ -439,20 +500,21 @@ export function VerifyExtractionView({
                   htmlFor="tempohKempen"
                   className="block text-[12px] font-medium text-on-surface-variant mb-1.5"
                 >
-                  Tempoh Kempen
+                  Campaign Period
                 </label>
                 <input
                   id="tempohKempen"
                   type="text"
                   value={tempohKempen}
                   onChange={(e) => setTempohKempen(e.target.value)}
+                  placeholder="e.g. 01 Jun 2026 – 30 Jun 2026"
                   className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
                 />
               </div>
             </div>
           </div>
 
-          {/* Card B: Senarai Program TV yang Ditaja - TV Benefit */}
+          {/* Card B: Sponsored TV Programs - TV Benefit */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
@@ -460,7 +522,7 @@ export function VerifyExtractionView({
                   B
                 </span>
                 <h2 className="text-[16px] font-semibold text-on-surface">
-                  Senarai Program TV yang Ditaja - TV Benefit
+                  Sponsored TV Programs - TV Benefit
                 </h2>
               </div>
               <button
@@ -468,7 +530,7 @@ export function VerifyExtractionView({
                 onClick={handleAddProgram}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-[13px] font-medium text-primary hover:bg-surface-container-low transition-colors whitespace-nowrap"
               >
-                <span>+ Tambah Program</span>
+                <span>+ Add Program</span>
               </button>
             </div>
 
@@ -477,10 +539,10 @@ export function VerifyExtractionView({
                 <thead className="bg-surface-container-low border-b border-outline-variant">
                   <tr>
                     <th className="py-2.5 px-3 text-[12px] font-medium text-on-surface-variant">
-                      Program TV
+                      TV Program
                     </th>
                     <th className="py-2.5 px-3 text-[12px] font-medium text-on-surface-variant">
-                      Komitmen
+                      Commitment
                     </th>
                     <th className="py-2.5 px-3 text-[12px] font-medium text-on-surface-variant text-right">
                       Media Value (RM)
@@ -488,7 +550,7 @@ export function VerifyExtractionView({
                     <th className="py-2.5 px-3 text-[12px] font-medium text-on-surface-variant text-right">
                       TV Investment (RM)
                     </th>
-                    <th className="py-2.5 px-2 w-9" aria-label="Padam" />
+                    <th className="py-2.5 px-2 w-9" aria-label="Remove" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant text-[13px] text-on-surface">
@@ -563,7 +625,7 @@ export function VerifyExtractionView({
                           <button
                             type="button"
                             onClick={() => handleRemoveBenefit(row.id)}
-                            title="Buang baris program"
+                            title="Remove program row"
                             className="p-1 rounded text-on-surface-variant hover:text-error hover:bg-error-container/40"
                           >
                             <span className="material-symbols-outlined text-[16px]">
@@ -600,35 +662,45 @@ export function VerifyExtractionView({
             </div>
           </div>
 
-          {/* Card C: Kos Produksi TV - Property: TV Sahaja */}
+          {/* Card C: TV Production Cost - Property: TV Only */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-semibold flex items-center justify-center">
                   C
                 </span>
                 <h2 className="text-[16px] font-semibold text-on-surface">
-                  Kos Produksi TV - Property: TV Sahaja
+                  TV Production Cost - Property: TV Only
                 </h2>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-semibold">
-                Property: TV
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-semibold">
+                  Property: TV
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAddProduction}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-medium text-primary hover:bg-surface-container-low transition-colors"
+                >
+                  + Add Item
+                </button>
+              </div>
             </div>
 
             <div className="space-y-4">
               {productionItems.map((prod) => (
                 <div
                   key={prod.id}
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end"
                 >
                   <div>
                     <label className="block text-[12px] font-medium text-on-surface-variant mb-1.5">
-                      Jenis Produksi
+                      Production Type
                     </label>
                     <input
                       type="text"
                       value={prod.productionType}
+                      placeholder="e.g. Talent Fees / Studio Graphics"
                       onChange={(e) =>
                         handleUpdateProduction(
                           prod.id,
@@ -641,11 +713,12 @@ export function VerifyExtractionView({
                   </div>
                   <div>
                     <label className="block text-[12px] font-medium text-on-surface-variant mb-1.5">
-                      Tempoh
+                      Period
                     </label>
                     <input
                       type="text"
                       value={prod.period}
+                      placeholder="e.g. 01/06/2026 - 30/06/2026"
                       onChange={(e) =>
                         handleUpdateProduction(
                           prod.id,
@@ -656,24 +729,38 @@ export function VerifyExtractionView({
                       className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
                     />
                   </div>
-                  <div>
-                    <label className="block text-[12px] font-medium text-on-surface-variant mb-1.5">
-                      Actual Cost (RM)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={500}
-                      value={prod.actualCost}
-                      onChange={(e) =>
-                        handleUpdateProduction(
-                          prod.id,
-                          "actualCost",
-                          Number(e.target.value)
-                        )
-                      }
-                      className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface text-right tabular-nums font-semibold focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
-                    />
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <label className="block text-[12px] font-medium text-on-surface-variant mb-1.5">
+                        Actual Cost (RM)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step={500}
+                        value={prod.actualCost}
+                        onChange={(e) =>
+                          handleUpdateProduction(
+                            prod.id,
+                            "actualCost",
+                            Number(e.target.value)
+                          )
+                        }
+                        className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-[14px] text-on-surface text-right tabular-nums font-semibold focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed"
+                      />
+                    </div>
+                    {productionItems.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveProduction(prod.id)}
+                        title="Remove production item"
+                        className="p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">
+                          close
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -685,13 +772,14 @@ export function VerifyExtractionView({
         <footer className="bg-surface-container-lowest border-t border-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[14px] text-on-surface-variant">
-              Jumlah Pelaburan TV Keseluruhan:
+              Total Overall TV Investment:
             </span>
             <span className="text-[16px] font-semibold text-primary tabular-nums">
               {formatRM(grandTotal)}
             </span>
             <span className="text-[12px] text-on-surface-variant">
-              ({tvBenefits.length} Program + Produksi TV)
+              ({tvBenefits.length}{" "}
+              {tvBenefits.length === 1 ? "Program" : "Programs"} + TV Production)
             </span>
           </div>
 
@@ -701,14 +789,14 @@ export function VerifyExtractionView({
               onClick={onCancel}
               className="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[13px] font-medium text-on-surface hover:bg-surface-container-low transition-colors"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
               className="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-[13px] font-medium hover:bg-secondary transition-colors whitespace-nowrap"
             >
-              Sahkan &amp; Simpan Rekod
+              Confirm &amp; Save Record
             </button>
           </div>
         </footer>

@@ -1,0 +1,431 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Security & Validation Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 100 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'nurdayana@tv3.com.my' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isMemoOwner(memoId) {
+      return isValidId(memoId) &&
+        exists(/databases/$(database)/documents/memos/$(memoId)) &&
+        get(/databases/$(database)/documents/memos/$(memoId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in ['Not Aired', 'In Progress', 'Completed'];
+    }
+
+    function isValidHighlightStatus(status) {
+      return status is string && status in ['', 'Not Aired', 'In Progress', 'Completed'];
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (called on BOTH create & update)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'photoURL',
+          'role', 'seededSampleData', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL',
+          'role', 'seededSampleData', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 1 && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.photoURL is string && data.photoURL.size() <= 500 &&
+        data.role is string && data.role in ['custodian', 'admin'] &&
+        data.seededSampleData is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemo(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'kodMemo', 'klien', 'salesPerson',
+          'tempohKempen', 'displayTempohSiaran', 'filename', 'memoYear',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'kodMemo', 'klien', 'salesPerson',
+          'tempohKempen', 'displayTempohSiaran', 'filename', 'memoYear',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.kodMemo is string && data.kodMemo.size() >= 1 && data.kodMemo.size() <= 120 &&
+        data.klien is string && data.klien.size() >= 1 && data.klien.size() <= 160 &&
+        data.salesPerson is string && data.salesPerson.size() <= 160 &&
+        data.tempohKempen is string && data.tempohKempen.size() <= 120 &&
+        data.displayTempohSiaran is string && data.displayTempohSiaran.size() <= 120 &&
+        data.filename is string && data.filename.size() <= 260 &&
+        data.memoYear is int && data.memoYear >= 2020 && data.memoYear <= 2035 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTvBenefit(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'memoId', 'programme', 'deliverable', 'period',
+          'mediaValue', 'tvInvestment', 'status', 'actualAirDate',
+          'unitsCompleted', 'unitsTotal', 'unitLabel', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'memoId', 'programme', 'deliverable', 'period',
+          'mediaValue', 'tvInvestment', 'status', 'actualAirDate',
+          'unitsCompleted', 'unitsTotal', 'unitLabel', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidId(data.memoId) &&
+        data.programme is string && data.programme.size() >= 1 && data.programme.size() <= 120 &&
+        data.deliverable is string && data.deliverable.size() >= 1 && data.deliverable.size() <= 500 &&
+        data.period is string && data.period.size() <= 120 &&
+        (data.mediaValue is int || data.mediaValue is float) &&
+        data.mediaValue >= 0 && data.mediaValue <= 100000000 &&
+        (data.tvInvestment is int || data.tvInvestment is float) &&
+        data.tvInvestment >= 0 && data.tvInvestment <= 100000000 &&
+        isValidStatus(data.status) &&
+        data.actualAirDate is string && data.actualAirDate.size() <= 60 &&
+        data.unitsTotal is int && data.unitsTotal >= 1 && data.unitsTotal <= 10000 &&
+        data.unitsCompleted is int && data.unitsCompleted >= 0 && data.unitsCompleted <= data.unitsTotal &&
+        data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 60 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductionItem(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'memoId', 'property', 'productionType', 'period',
+          'actualCost', 'status', 'completedDate', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'memoId', 'property', 'productionType', 'period',
+          'actualCost', 'status', 'completedDate', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidId(data.memoId) &&
+        data.property is string && data.property.size() >= 1 && data.property.size() <= 80 &&
+        data.productionType is string && data.productionType.size() >= 1 && data.productionType.size() <= 200 &&
+        data.period is string && data.period.size() <= 120 &&
+        (data.actualCost is int || data.actualCost is float) &&
+        data.actualCost >= 0 && data.actualCost <= 100000000 &&
+        isValidStatus(data.status) &&
+        data.completedDate is string && data.completedDate.size() <= 60 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'memoId', 'subject', 'message',
+          'highlightStatus', 'timestamp', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'memoId', 'subject', 'message',
+          'highlightStatus', 'timestamp', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidId(data.memoId) &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 1000 &&
+        isValidHighlightStatus(data.highlightStatus) &&
+        data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 60 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSourceArchive(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'memoId', 'filename', 'fileSizeBytes',
+          'totalPages', 'encoding', 'compressedText', 'compressedPdfBase64',
+          'hasPdfBinary', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'memoId', 'filename', 'fileSizeBytes',
+          'totalPages', 'encoding', 'compressedText', 'compressedPdfBase64',
+          'hasPdfBinary', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidId(data.memoId) &&
+        data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 260 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 50000000 &&
+        data.totalPages is int && data.totalPages >= 1 && data.totalPages <= 500 &&
+        data.encoding is string && data.encoding in ['gzip-base64', 'plain'] &&
+        data.compressedText is string && data.compressedText.size() <= 120000 &&
+        data.compressedPdfBase64 is string && data.compressedPdfBase64.size() <= 650000 &&
+        data.hasPdfBinary is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Blocks
+    // -------------------------------------------------------------------------
+
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().role == 'custodian' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'seededSampleData', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /memos/{memoId} {
+      allow get: if isValidId(memoId) && isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(memoId) &&
+        isValidMemo(incoming()) &&
+        incoming().id == memoId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(memoId) &&
+        isValidMemo(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'kodMemo', 'klien', 'salesPerson', 'tempohKempen',
+              'displayTempohSiaran', 'filename', 'memoYear', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(memoId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      match /activityLogs/{logId} {
+        allow get: if isValidId(memoId) && isValidId(logId) && isSignedIn() && (
+          isMemoOwner(memoId) || isAdmin()
+        );
+        allow list: if isValidId(memoId) && isSignedIn() && (
+          existing().ownerId == request.auth.uid || isAdmin()
+        );
+        allow create: if isVerifiedUser() &&
+          isValidId(memoId) &&
+          isValidId(logId) &&
+          isValidActivityLog(incoming()) &&
+          incoming().id == logId &&
+          incoming().memoId == memoId &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          isMemoOwner(memoId);
+        allow update: if isAdmin() &&
+          isValidId(memoId) &&
+          isValidId(logId) &&
+          isValidActivityLog(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().memoId == existing().memoId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if isVerifiedUser() && isValidId(memoId) && isValidId(logId) && (
+          isMemoOwner(memoId) || isAdmin()
+        );
+      }
+
+      match /sourceArchive/{archiveId} {
+        allow get: if isValidId(memoId) && isValidId(archiveId) && isSignedIn() && (
+          isMemoOwner(memoId) || isAdmin()
+        );
+        allow list: if isValidId(memoId) && isSignedIn() && (
+          existing().ownerId == request.auth.uid || isAdmin()
+        );
+        allow create: if isVerifiedUser() &&
+          isValidId(memoId) &&
+          isValidId(archiveId) &&
+          isValidSourceArchive(incoming()) &&
+          incoming().id == archiveId &&
+          incoming().memoId == memoId &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isMemoOwner(memoId);
+        allow update: if isVerifiedUser() &&
+          isValidId(memoId) &&
+          isValidId(archiveId) &&
+          isValidSourceArchive(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().memoId == existing().memoId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              isMemoOwner(memoId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'filename', 'fileSizeBytes', 'totalPages', 'encoding',
+                'compressedText', 'compressedPdfBase64', 'hasPdfBinary', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(memoId) && isValidId(archiveId) && (
+          isMemoOwner(memoId) || isAdmin()
+        );
+      }
+    }
+
+    match /tvBenefits/{benefitId} {
+      allow get: if isValidId(benefitId) && isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(benefitId) &&
+        isValidTvBenefit(incoming()) &&
+        incoming().id == benefitId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isMemoOwner(incoming().memoId);
+      allow update: if isVerifiedUser() &&
+        isValidId(benefitId) &&
+        isValidTvBenefit(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().memoId == existing().memoId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'Completed' &&
+            isMemoOwner(existing().memoId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'actualAirDate', 'unitsCompleted', 'notes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(benefitId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+    }
+
+    match /productionItems/{prodId} {
+      allow get: if isValidId(prodId) && isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(prodId) &&
+        isValidProductionItem(incoming()) &&
+        incoming().id == prodId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isMemoOwner(incoming().memoId);
+      allow update: if isVerifiedUser() &&
+        isValidId(prodId) &&
+        isValidProductionItem(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().memoId == existing().memoId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'Completed' &&
+            isMemoOwner(existing().memoId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'completedDate', 'notes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(prodId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+    }
+  }
+}

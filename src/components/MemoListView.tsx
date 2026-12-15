@@ -48,14 +48,14 @@ export function MemoListView({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari klien, kod memo, pegawai jualan..."
+            placeholder="Search client, memo code, sales person..."
             className="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-[14px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-secondary focus:ring-2 focus:ring-surface-container-low"
           />
         </div>
 
         <div className="flex items-center gap-3">
           <span className="text-[13px] text-on-surface-variant tabular-nums">
-            {filtered.length} daripada {memos.length} Memo TV
+            {filtered.length} of {memos.length} TV Memos
           </span>
           <button
             type="button"
@@ -65,7 +65,7 @@ export function MemoListView({
             <span className="material-symbols-outlined text-[18px]">
               upload_file
             </span>
-            <span>Muat Naik PDF Baharu</span>
+            <span>Upload New PDF</span>
           </button>
         </div>
       </div>
@@ -76,28 +76,28 @@ export function MemoListView({
             <thead>
               <tr className="bg-surface-container-low border-b border-outline-variant">
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant whitespace-nowrap">
-                  Kod Memo
+                  Memo Code
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant whitespace-nowrap">
-                  Klien &amp; Program TV
+                  Client &amp; TV Programs
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant whitespace-nowrap">
                   Sales Person
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant whitespace-nowrap">
-                  Tempoh Kempen
+                  Campaign Period
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant text-right whitespace-nowrap">
-                  Total Memo TV
+                  Total TV Memo
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant whitespace-nowrap">
-                  Kemajuan
+                  Progress
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant whitespace-nowrap">
                   Status
                 </th>
                 <th className="py-3 px-4 text-[12px] font-medium text-on-surface-variant text-right whitespace-nowrap">
-                  Tindakan
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -105,13 +105,27 @@ export function MemoListView({
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 px-6 text-center">
-                    <p className="text-[14px] font-semibold text-on-surface">
-                      Tiada memo sepadan ditemui
-                    </p>
-                    <p className="text-[13px] text-on-surface-variant mt-1">
-                      Muat naik PDF Sponsorship Memo baharu untuk memulakan
-                      penjejakan.
-                    </p>
+                    <div className="flex flex-col items-center gap-2.5 max-w-md mx-auto">
+                      <span className="material-symbols-outlined text-on-surface-variant text-[32px]">
+                        inbox
+                      </span>
+                      <p className="text-[14px] font-semibold text-on-surface">
+                        {memos.length === 0
+                          ? "No sponsorship memos recorded yet"
+                          : "No matching memos found"}
+                      </p>
+                      <p className="text-[13px] text-on-surface-variant">
+                        Upload a Sponsorship Memo PDF or enter details manually
+                        to start tracking actual campaigns.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={onStartUpload}
+                        className="mt-1 px-4 py-2 rounded-lg bg-primary-container hover:bg-secondary text-on-primary text-[13px] font-medium"
+                      >
+                        + Upload Memo PDF
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -135,7 +149,11 @@ export function MemoListView({
                           {memo.klien}
                         </div>
                         <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px]">
-                          {memo.tvBenefits.length} Program TV: {programList}
+                          {memo.tvBenefits.length}{" "}
+                          {memo.tvBenefits.length === 1
+                            ? "TV Program"
+                            : "TV Programs"}
+                          : {programList}
                         </span>
                       </td>
                       <td className="py-4 px-4 text-[13px] text-on-surface-variant">
@@ -148,7 +166,7 @@ export function MemoListView({
                         {formatRM(getMemoGrandTotalTv(memo))}
                       </td>
                       <td className="py-4 px-4 text-[13px] text-on-surface tabular-nums whitespace-nowrap">
-                        {progress.completed}/{progress.total} Selesai
+                        {progress.completed}/{progress.total} Completed
                       </td>
                       <td className="py-4 px-4 whitespace-nowrap">
                         <span
@@ -166,7 +184,7 @@ export function MemoListView({
                             onClick={() => onViewMemoDetails(memo.id)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface text-[13px] font-medium transition-colors"
                           >
-                            Lihat Butiran
+                            View Details
                           </button>
 
                           {confirmDeleteId === memo.id ? (
@@ -179,21 +197,21 @@ export function MemoListView({
                                 }}
                                 className="px-2.5 py-1.5 rounded-lg bg-error text-on-error text-[12px] font-semibold hover:opacity-90"
                               >
-                                Sahkan Padam
+                                Confirm Delete
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
                                 className="px-2 py-1.5 rounded-lg border border-outline-variant text-[12px] text-on-surface-variant hover:bg-surface-container-low"
                               >
-                                Batal
+                                Cancel
                               </button>
                             </div>
                           ) : (
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(memo.id)}
-                              title="Padam memo"
+                              title="Delete memo"
                               className="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors"
                             >
                               <span className="material-symbols-outlined text-[18px]">

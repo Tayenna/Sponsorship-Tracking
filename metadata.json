@@ -1,6 +1,6 @@
 {
   "name": "TV Sponsorship & Commitment Tracker",
-  "description": "Sistem pengurusan Sponsorship Memo TV, pengekstrakan automatik komitmen siaran TV Benefit dan kos produksi, serta penjejakan log pelaksanaan siaran.",
+  "description": "TV Sponsorship Memo management system with automated TV Benefit and production cost extraction, and broadcast commitment execution tracking.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

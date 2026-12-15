@@ -1,4 +1,4 @@
-export type CommitmentStatus = "Belum Siar" | "Sedang Berjalan" | "Selesai";
+export type CommitmentStatus = "Not Aired" | "In Progress" | "Completed";
 
 export type AppView =
   | "dashboard"
@@ -66,6 +66,8 @@ export interface ExtractedMemoDraft {
   tvBenefitPageLabel: string;
   productionPageLabel: string;
   pdfBlobUrl?: string;
+  pdfArrayBuffer?: ArrayBuffer;
+  extractedText?: string;
   tvBenefits: Array<{
     id: string;
     programme: string;

@@ -1,0 +1,461 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated programme custodian profile and account metadata",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile photo URL",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["custodian", "admin"],
+          "description": "User access role"
+        },
+        "seededSampleData": {
+          "type": "boolean",
+          "description": "Sentinel flag indicating whether sample memos were seeded once"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "seededSampleData", "createdAt", "updatedAt"]
+    },
+    "SponsorshipMemo": {
+      "title": "Sponsorship Memo",
+      "description": "Header record for a TV sponsorship memo owned by a custodian",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kodMemo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "klien": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "salesPerson": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "tempohKempen": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "displayTempohSiaran": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "filename": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "memoYear": {
+          "type": "integer",
+          "minimum": 2020,
+          "maximum": 2035
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "kodMemo",
+        "klien",
+        "salesPerson",
+        "tempohKempen",
+        "displayTempohSiaran",
+        "filename",
+        "memoYear",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TvBenefitItem": {
+      "title": "TV Benefit Item",
+      "description": "Individual TV airtime entitlement line item linked to a Sponsorship Memo",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "memoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "programme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "deliverable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "period": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mediaValue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "tvInvestment": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Not Aired", "In Progress", "Completed"]
+        },
+        "actualAirDate": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "unitsCompleted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "unitsTotal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "memoId",
+        "programme",
+        "deliverable",
+        "period",
+        "mediaValue",
+        "tvInvestment",
+        "status",
+        "actualAirDate",
+        "unitsCompleted",
+        "unitsTotal",
+        "unitLabel",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductionItem": {
+      "title": "TV Production Item",
+      "description": "Property: TV production cost line item linked to a Sponsorship Memo",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "memoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "productionType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "period": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actualCost": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Not Aired", "In Progress", "Completed"]
+        },
+        "completedDate": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "memoId",
+        "property",
+        "productionType",
+        "period",
+        "actualCost",
+        "status",
+        "completedDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLogEntry": {
+      "title": "Activity Log Entry",
+      "description": "Execution and audit log entry inside a Sponsorship Memo subcollection",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "memoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "highlightStatus": {
+          "type": "string",
+          "enum": ["", "Not Aired", "In Progress", "Completed"]
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "memoId",
+        "subject",
+        "message",
+        "highlightStatus",
+        "timestamp",
+        "createdAt"
+      ]
+    },
+    "MemoSourceArchive": {
+      "title": "Memo Source Archive",
+      "description": "Space-saving compressed text and optional compact binary archive of the uploaded memo PDF",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "memoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000000
+        },
+        "totalPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "encoding": {
+          "type": "string",
+          "enum": ["gzip-base64", "plain"]
+        },
+        "compressedText": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "compressedPdfBase64": {
+          "type": "string",
+          "maxLength": 650000
+        },
+        "hasPdfBinary": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "memoId",
+        "filename",
+        "fileSizeBytes",
+        "totalPages",
+        "encoding",
+        "compressedText",
+        "compressedPdfBase64",
+        "hasPdfBinary",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile documents; strictly accessible to the owner or admin"
+    },
+    "/memos/{memoId}": {
+      "schema": { "$ref": "#/entities/SponsorshipMemo" },
+      "description": "Sponsorship memo summary records owned by authenticated custodians"
+    },
+    "/tvBenefits/{benefitId}": {
+      "schema": { "$ref": "#/entities/TvBenefitItem" },
+      "description": "Normalized TV airtime entitlement line items linked via memoId and ownerId"
+    },
+    "/productionItems/{prodId}": {
+      "schema": { "$ref": "#/entities/ProductionItem" },
+      "description": "Normalized TV production cost items linked via memoId and ownerId"
+    },
+    "/memos/{memoId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLogEntry" },
+      "description": "Append-oriented activity log entries under each sponsorship memo"
+    },
+    "/memos/{memoId}/sourceArchive/{archiveId}": {
+      "schema": { "$ref": "#/entities/MemoSourceArchive" },
+      "description": "Lazy-loaded compressed text and compact PDF archive under each sponsorship memo"
+    }
+  }
+}

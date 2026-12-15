@@ -9,10 +9,11 @@ interface SidebarProps {
   onNavigate: (view: AppView) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  userDisplayName?: string | null;
+  userEmail?: string | null;
+  userPhotoUrl?: string | null;
+  onSignOut: () => void;
 }
-
-const AVATAR_URL =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuDxvFiywdsqY5CF48yD3nZ3BSW51Y3-ATx0Em5zDf04A2ebPLYJseil0ux3xkuvCa8vsxijq-H1u_klEWpGmFkv_zj67ls_kHhv3ky-arTBV-MlE4QUcAODxub409sxzG3MKb_A0-jLiz79ASzkd3-W2ZPBv68C5YIxhzmbZq5cygcWk5Y_tzd8XKpAbIIq8J1HzC6M585LGPGhDmj52w9WfU04k89rjAjTrZbIUrY";
 
 export function Sidebar({
   currentView,
@@ -21,6 +22,10 @@ export function Sidebar({
   onNavigate,
   mobileOpen,
   onCloseMobile,
+  userDisplayName,
+  userEmail,
+  userPhotoUrl,
+  onSignOut,
 }: SidebarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -73,10 +78,10 @@ export function Sidebar({
             </div>
           </div>
 
-          {/* Prominent Program Aktif Dropdown Selector */}
+          {/* Prominent Active Program Dropdown Selector */}
           <div className="relative" ref={dropdownRef}>
             <label className="block text-[11px] font-semibold tracking-[0.02em] text-on-surface-variant mb-1.5 px-1">
-              Program Aktif
+              Active Program
             </label>
             <button
               type="button"
@@ -89,7 +94,7 @@ export function Sidebar({
                   {activeProgram}
                 </span>
                 <span className="text-[12px] text-on-surface-variant truncate">
-                  Program Aktif: {activeProgram}
+                  Active Program: {activeProgram}
                 </span>
               </div>
               <span className="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0">
@@ -129,7 +134,7 @@ export function Sidebar({
           </div>
 
           {/* Navigation Links */}
-          <nav aria-label="Navigasi Utama" className="flex flex-col gap-1">
+          <nav aria-label="Main Navigation" className="flex flex-col gap-1">
             <button
               type="button"
               onClick={() => {
@@ -149,7 +154,7 @@ export function Sidebar({
               >
                 dashboard
               </span>
-              <span>Dashboard Utama</span>
+              <span>Main Dashboard</span>
             </button>
 
             <button
@@ -171,7 +176,7 @@ export function Sidebar({
               >
                 description
               </span>
-              <span>Senarai Memo</span>
+              <span>Memo List</span>
             </button>
 
             <button
@@ -193,34 +198,52 @@ export function Sidebar({
               >
                 live_tv
               </span>
-              <span>Log Siaran</span>
+              <span>Broadcast Log</span>
             </button>
           </nav>
         </div>
 
         {/* Custodian User Profile at Bottom */}
-        <div className="pt-4 border-t border-outline-variant flex items-center gap-3 px-2">
-          {!imgError ? (
-            <img
-              src={AVATAR_URL}
-              alt="Custodian user profile avatar"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0"
-            />
-          ) : (
-            <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed text-[13px] font-semibold shrink-0 border border-outline-variant">
-              AH
+        <div className="pt-4 border-t border-outline-variant flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {userPhotoUrl && !imgError ? (
+              <img
+                src={userPhotoUrl}
+                alt="Custodian user profile avatar"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed text-[12px] font-semibold shrink-0 border border-outline-variant uppercase">
+                {(userDisplayName || userEmail || "TV")
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((s) => s[0])
+                  .join("")}
+              </div>
+            )}
+            <div className="flex flex-col min-w-0">
+              <span className="text-[13px] font-semibold text-on-surface truncate">
+                {userDisplayName || "TV3 Custodian"}
+              </span>
+              <span className="text-[11px] text-on-surface-variant truncate">
+                {userEmail || "Programme Custodian • TV3"}
+              </span>
             </div>
-          )}
-          <div className="flex flex-col min-w-0">
-            <span className="text-[13px] font-semibold text-on-surface truncate">
-              Amira Hanim
-            </span>
-            <span className="text-[12px] text-on-surface-variant truncate">
-              Programme Custodian • TV3
-            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={onSignOut}
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors shrink-0"
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              logout
+            </span>
+          </button>
         </div>
       </aside>
     </>

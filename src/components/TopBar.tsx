@@ -6,6 +6,8 @@ interface TopBarProps {
   onOpenMobileMenu: () => void;
   onStartUpload: () => void;
   onBackFromVerify: () => void;
+  onRefresh?: () => void;
+  syncing?: boolean;
 }
 
 export function TopBar({
@@ -14,13 +16,15 @@ export function TopBar({
   onOpenMobileMenu,
   onStartUpload,
   onBackFromVerify,
+  onRefresh,
+  syncing = false,
 }: TopBarProps) {
   const titleMap: Record<AppView, string> = {
-    dashboard: "Dashboard Utama",
-    memos: "Senarai Memo",
-    upload: "Muat Naik Sponsorship Memo",
-    verify: "Semak & Sahkan Data Ekstrakan",
-    tracking: "Penjejakan Komitmen & Log Pelaksanaan",
+    dashboard: "Main Dashboard",
+    memos: "Memo List",
+    upload: "Upload Sponsorship Memo",
+    verify: "Review & Confirm Extracted Data",
+    tracking: "Commitment Tracking & Execution Log",
   };
 
   return (
@@ -29,7 +33,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          aria-label="Buka menu"
+          aria-label="Open menu"
           className="md:hidden p-2 -ml-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
         >
           <span className="material-symbols-outlined text-[20px]">menu</span>
@@ -39,7 +43,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onBackFromVerify}
-            title="Kembali ke Muat Naik Memo"
+            title="Back to Upload Memo"
             className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">
@@ -60,12 +64,30 @@ export function TopBar({
 
         {currentView === "verify" && (
           <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant whitespace-nowrap shrink-0">
-            Menunggu Pengesahan
+            Pending Confirmation
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2.5 shrink-0">
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={syncing}
+            title="Sync latest data from Firestore"
+            aria-label="Sync latest data from Firestore"
+            className="p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-primary disabled:opacity-50 transition-colors"
+          >
+            <span
+              className={`material-symbols-outlined text-[18px] block ${
+                syncing ? "animate-spin" : ""
+              }`}
+            >
+              sync
+            </span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onStartUpload}
