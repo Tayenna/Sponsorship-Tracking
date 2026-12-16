@@ -1,6 +1,6 @@
 # TV Sponsorship & Commitment Tracker
 
-Aplikasi web untuk membantu pasukan penyiaran TV (seperti TV3) mengurus **Sponsorship Memo**, mengekstrak maklumat tajaan TV daripada dokumen PDF secara automatik, serta memantau pelaksanaan komitmen siaran dan kos produksi dengan mudah.
+Aplikasi web untuk membantu pasukan penyiaran TV (Content Team) mengurus **Sponsorship Memo**, mengekstrak maklumat tajaan TV daripada dokumen PDF secara automatik, serta memantau pelaksanaan komitmen siaran dan kos produksi dengan mudah.
 
 ---
 
